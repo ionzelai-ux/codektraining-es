@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu clase de prueba gratis · CODEK Training</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Reserva tu clase de prueba gratis en CODEK Training, Alcobendas.">
+<meta name="theme-color" content="#0e0f11">
+<meta property="og:title" content="Tu clase de prueba gratis en CODEK Training">
+<meta property="og:description" content="Domina tu cuerpo, transforma tu mente. Elige día y hora y ven a probar.">
+<meta property="og:image" content="media/clase1.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0f11; --surface:#17191c; --surface2:#202328; --line:#2c3036;
+  --text:#f4f2ee; --muted:#a3a7ad; --accent:#e4513a; --ok:#7fd36b; --wa:#25d366;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+h1,h2{font-family:Archivo,Inter,sans-serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+
+/* Fondo: foto de una clase, muy oscurecida */
+.bgimg{position:fixed;inset:0;background:url(media/clase1.jpg) center/cover;opacity:.18;filter:grayscale(.3)}
+.bgimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,15,17,.4),var(--bg) 70%)}
+
+.app{position:relative;height:100%;height:100svh;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+
+/* Cabecera: logo, atrás y barra de pasos */
+.top{flex:0 0 auto;padding:calc(12px + env(safe-area-inset-top)) 20px 10px}
+.top-row{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+.logo{height:34px;display:block}
+.back{background:none;border:0;padding:8px 4px;color:var(--muted);font-size:15px;cursor:pointer;visibility:hidden}
+.back.on{visibility:visible}
+.stepno{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bar{height:4px;border-radius:4px;background:var(--surface2);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .35s}
+
+/* Cada pantalla ocupa el hueco que queda; si en un móvil muy pequeño no cabe, se desliza dentro */
+.screens{flex:1 1 auto;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;padding:14px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto;
+        opacity:0;transform:translateX(24px);pointer-events:none;transition:opacity .25s,transform .25s}
+.screen.on{opacity:1;transform:none;pointer-events:auto}
+.screen.left{transform:translateX(-24px)}
+.grow{flex:1 1 auto}
+
+.kicker{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+h1{font-size:clamp(28px,8vw,36px);line-height:1.06;font-weight:900}
+h2{font-size:clamp(24px,7vw,30px);line-height:1.1;font-weight:900}
+.sub{color:var(--muted);margin:10px 0 0;font-size:16px}
+.sub strong{color:var(--text)}
+
+.field{display:block;margin-top:26px}
+.field span{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
+.field input{width:100%;min-height:58px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);
+             font:600 22px Inter,sans-serif;letter-spacing:.04em;outline:none}
+.field input:focus{border-color:var(--accent)}
+.small{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:14px 20px;border:0;border-radius:14px;
+     background:var(--accent);color:#fff;font:800 17px/1.15 Archivo,sans-serif;text-decoration:none;cursor:pointer;text-align:center;
+     box-shadow:0 10px 30px -10px rgba(228,81,58,.7);transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.4;box-shadow:none;cursor:not-allowed}
+.btn.wa{background:var(--wa);color:#06301a;box-shadow:0 10px 30px -12px rgba(37,211,102,.7)}
+.btn.ghost{background:transparent;color:var(--text);border:1.5px solid var(--line);box-shadow:none}
+.btn svg{width:22px;height:22px;flex:0 0 auto}
+.btns{display:grid;gap:10px;margin-top:18px}
+
+/* Opciones de un toque */
+.opts{display:grid;gap:10px;margin-top:22px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);
+     text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:active,.opt.sel{border-color:var(--accent);background:rgba(228,81,58,.12)}
+.opt .ico{flex:0 0 44px;height:44px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;font-size:22px}
+.opt b{display:block;font:800 17px/1.2 Archivo,sans-serif}
+.opt small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.opt::after{content:"›";margin-left:auto;font-size:26px;color:var(--muted);line-height:1}
+.skip{display:block;margin:16px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:15px}
+
+/* Calendario */
+.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:18px -20px 0;padding:0 20px 4px;flex:0 0 auto}
+.days::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-width:62px;padding:9px 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);text-align:center;cursor:pointer;line-height:1.15}
+.chip small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.chip strong{display:block;font:800 20px Archivo,sans-serif}
+.chip em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:rgba(228,81,58,.14)}
+.chip[aria-pressed="true"] small{color:var(--text)}
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.hour{padding:11px 4px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:16px}
+.hour[aria-pressed="true"]{border-color:var(--accent);background:rgba(228,81,58,.14)}
+.calfoot{flex:0 0 auto;padding-top:14px}
+.skeleton{height:64px;border-radius:12px;flex:1;background:linear-gradient(90deg,var(--surface),#2a2e34,var(--surface));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+
+.msg{padding:12px 14px;border-radius:12px;font-size:14px;margin-top:12px;background:rgba(228,81,58,.12);color:#ffb3a6}
+.msg a{color:inherit;font-weight:600}
+.okbadge{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;background:rgba(127,211,107,.14);color:var(--ok);font-size:14px;font-weight:600;margin-bottom:14px}
+
+/* Final */
+.done-ico{width:64px;height:64px;border-radius:50%;background:rgba(127,211,107,.15);color:var(--ok);display:grid;place-items:center;font-size:30px;margin-bottom:16px}
+.card{margin-top:18px;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.card .when{font:800 20px/1.2 Archivo,sans-serif;color:var(--accent)}
+.card p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.wa-hint{font-size:14px;color:var(--muted);margin:16px 0 0;text-align:center}
+
+@media (max-height:640px){
+  h1{font-size:26px} h2{font-size:23px}
+  .opt{padding:12px} .opt .ico{flex-basis:38px;height:38px}
+  .hour{padding:9px 4px}
+}
+@media (prefers-reduced-motion:reduce){ .screen,.bar i{transition:none} .skeleton{animation:none} }
+</style>
+</head>
+<body>
+<div class="bgimg" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <button class="back" id="back" type="button" aria-label="Volver al paso anterior">← Atrás</button>
+      <img class="logo" src="media/logo-blanco.png" alt="CODEK Training">
+      <span class="stepno" id="stepno"></span>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  </header>
+
+  <main class="screens">
+
+    <!-- 1 · TELÉFONO -->
+    <form class="screen" id="s-tel" data-paso="1" novalidate>
+      <div class="kicker">Clase de prueba gratis</div>
+      <h1>¡Recibido! Ya tenemos tus datos 💪</h1>
+      <p class="sub">En un minuto dejamos lista tu clase. Para empezar, <strong>confírmanos tu móvil</strong>:</p>
+      <label class="field"><span>Tu móvil</span>
+        <input id="tel" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="600 000 000" required>
+      </label>
+      <div id="telMsg"></div>
+      <div class="grow"></div>
+      <button class="btn" type="submit">Continuar</button>
+      <p class="small" style="text-align:center">Solo lo usamos para tu clase en CODEK. Nada de spam.</p>
+    </form>
+
+    <!-- 2 · ¿QUÉ PREFIERES? -->
+    <section class="screen" id="s-prefiere" data-paso="2">
+      <h2>¿Cómo prefieres seguir?</h2>
+      <div class="opts">
+        <button class="opt" type="button" data-prefiere="reservar"><span class="ico">📅</span><span><b>Reservar ya mi clase de prueba</b><small>Eliges día y hora en 10 segundos</small></span></button>
+        <button class="opt" type="button" data-prefiere="llamar"><span class="ico">📞</span><span><b>Que me llaméis</b><small>Te contamos todo y resolvemos tus dudas</small></span></button>
+      </div>
+    </section>
+
+    <!-- 3a · DÍA Y HORA -->
+    <section class="screen" id="s-reserva" data-paso="3">
+      <h2>Elige día y hora</h2>
+      <p class="sub">Clases de una hora con entrenador. Gratis y sin compromiso.</p>
+      <div class="days" id="days"><div class="skeleton"></div></div>
+      <div class="hours" id="hours"></div>
+      <div id="calMsg"></div>
+      <div class="grow"></div>
+      <div class="calfoot"><button class="btn" id="reservar" type="button" disabled>Elige una hora</button></div>
+    </section>
+
+    <!-- 3b · FRANJA PARA LLAMAR -->
+    <section class="screen" id="s-franja" data-paso="3">
+      <h2>¿Cuándo te va mejor que te llamemos?</h2>
+      <p class="sub">Te llamamos hoy o mañana.</p>
+      <div class="opts">
+        <button class="opt" type="button" data-franja="manana"><span class="ico">☀️</span><span><b>Por la mañana</b><small>De 9:00 a 14:00</small></span></button>
+        <button class="opt" type="button" data-franja="tarde"><span class="ico">🌙</span><span><b>Por la tarde</b><small>De 16:00 a 21:00</small></span></button>
+        <button class="opt" type="button" data-franja="igual"><span class="ico">👌</span><span><b>Me da igual</b><small>Cuando podáis</small></span></button>
+      </div>
+    </section>
+
+    <!-- 4 · ¿YA ENTRENAS? -->
+    <section class="screen" id="s-entrena" data-paso="4">
+      <div id="okReserva"></div>
+      <h2>¿Ya entrenas?</h2>
+      <p class="sub">Dos preguntas rápidas para preparar tu clase.</p>
+      <div class="opts">
+        <button class="opt" type="button" data-entrena="si"><span class="ico">🏋️</span><span><b>Sí, ahora entreno</b></span></button>
+        <button class="opt" type="button" data-entrena="antes"><span class="ico">⏪</span><span><b>Entrené hace tiempo</b></span></button>
+        <button class="opt" type="button" data-entrena="nunca"><span class="ico">🌱</span><span><b>Nunca he entrenado</b><small>¡Perfecto! Empezamos desde cero contigo</small></span></button>
+      </div>
+      <button class="skip" type="button" data-saltar>Ahora no</button>
+    </section>
+
+    <!-- 5 · ¿QUÉ BUSCAS? -->
+    <section class="screen" id="s-busca" data-paso="5">
+      <h2>¿Qué te interesa más?</h2>
+      <div class="opts">
+        <button class="opt" type="button" data-busca="grupo"><span class="ico">👥</span><span><b>Clases en grupo</b><small>Máximo 12 personas, siempre con entrenador</small></span></button>
+        <button class="opt" type="button" data-busca="personal"><span class="ico">🎯</span><span><b>Entrenamiento personal</b><small>Tú y tu entrenador, 100 % a medida</small></span></button>
+        <button class="opt" type="button" data-busca="rack"><span class="ico">🔑</span><span><b>Entrenamiento libre</b><small>Tu propio rack con tabla personalizada</small></span></button>
+        <button class="opt" type="button" data-busca="nose"><span class="ico">🤔</span><span><b>Aún no lo sé</b><small>Te ayudamos a elegir</small></span></button>
+      </div>
+      <button class="skip" type="button" data-saltar>Ahora no</button>
+    </section>
+
+    <!-- FINAL -->
+    <section class="screen" id="s-fin" data-paso="6">
+      <div class="done-ico">✓</div>
+      <h1 id="finTitulo">¡Todo listo!</h1>
+      <div class="card" id="finCard"></div>
+      <div class="grow"></div>
+      <p class="wa-hint" id="waHint">Último paso: avísanos por WhatsApp y te tenemos en el móvil.</p>
+      <div class="btns">
+        <a class="btn wa" id="waBtn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.66-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88m8.41-18.3A11.81 11.81 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.41"/></svg>Avisar por WhatsApp</a>
+        <a class="btn ghost" id="calBtn" target="_blank" rel="noopener" hidden>Añadir a mi calendario</a>
+        <a class="btn ghost" id="mapsBtn" target="_blank" rel="noopener" hidden>Cómo llegar</a>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ================== CONFIGURACIÓN ================== */
+var CFG = {
+  API: 'https://script.google.com/macros/s/AKfycbxLrYar_Enx5Uk49uXtxi0ok87eFZaNGuMYllbAx0KlFNu8A6kaFJFUAHm1hiJ2r4SxRg/exec',
+  TOKEN: 'codek-9fK2mP7qX4',
+  ORIGEN: 'Anuncio Meta',      // así sale en el CRM (tiene que coincidir con ORIGEN_LANDING del Apps Script)
+  DIAS: 10,                     // cuántos días con huecos se ofrecen
+  WHATSAPP: '34681806949',      // WhatsApp de CODEK (con prefijo, sin +)
+  DIRECCION: 'Calle de la Metalurgia 8, 28108 Alcobendas',
+  COMO_LLEGAR: 'Calle de la Metalurgia 8 (posterior): entra por el portal y en el hall busca la puerta de CODEK.'
+};
+/* =================================================== */
+
+var qs = new URLSearchParams(location.search);
+var DEMO = qs.has('demo');
+var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var VISITANTE = (function () {
+  try {
+    var v = localStorage.getItem('codek_v');
+    if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('codek_v', v); }
+    return v;
+  } catch (e) { return 'x' + Math.random().toString(36).slice(2, 11); }
+})();
+
+/* ---------- llamadas al CRM (JSONP, como las otras landings) ---------- */
+function api(params) {
+  if (DEMO) return demoApi(params);
+  return new Promise(function (resolve, reject) {
+    var cb = '__cb' + Date.now() + Math.floor(Math.random() * 1e4);
+    var s = document.createElement('script');
+    var t = setTimeout(function () { fin(); reject(new Error('timeout')); }, 20000);
+    function fin() { clearTimeout(t); delete window[cb]; s.remove(); }
+    window[cb] = function (data) { fin(); resolve(data); };
+    var q = new URLSearchParams(Object.assign({ token: CFG.TOKEN, callback: cb }, params));
+    s.src = CFG.API + '?' + q.toString();
+    s.onerror = function () { fin(); reject(new Error('red')); };
+    document.head.appendChild(s);
+  });
+}
+function demoApi(p) {
+  return new Promise(function (res) {
+    setTimeout(function () {
+      if (p.action === 'huecos') {
+        var out = [], d = new Date();
+        for (var i = 0; i <= 14; i++) {
+          var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), dow = x.getDay(), f = iso(x);
+          var hs = dow >= 1 && dow <= 5 ? [8,9,10,11,12,13,14,15,16,17,18,19,20] : dow === 6 ? [10,11] : [];
+          hs.forEach(function (h) { if (i === 0 && h <= d.getHours()) return; out.push({ fecha: f, hora: ('0' + h).slice(-2) + ':00', plazas_libres: 1 + (h * 7 + i) % 5 }); });
+        }
+        res({ ok: true, huecos: out });
+      } else res({ ok: true, fecha: p.fecha, hora: p.hora });
+    }, 500);
+  });
+}
+// Las respuestas se mandan en orden y sin hacer esperar a la persona (si falla, se reintenta una vez).
+var cola = Promise.resolve();
+function guardar(paso, valor) {
+  var p = { action: 'landing', paso: paso, valor: valor || '', tel: TEL, visitante: VISITANTE };
+  cola = cola.then(function () { return api(p).catch(function () { return api(p); }).catch(function () {}); });
+  return cola;
+}
+if (!LOCAL || DEMO) api({ action: 'landing', paso: 'visita', visitante: VISITANTE }).catch(function () {});
+
+/* ---------- fechas ---------- */
+function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function parse(f) { var a = f.split('-'); return new Date(+a[0], a[1] - 1, +a[2]); }
+var DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+var DOWL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+var MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function etiquetaDia(f) {
+  var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  var diff = Math.round((parse(f) - hoy) / 864e5);
+  return diff === 0 ? 'Hoy' : diff === 1 ? 'Mañana' : DOW[parse(f).getDay()];
+}
+function fechaLarga(f) { var d = parse(f); return DOWL[d.getDay()] + ' ' + d.getDate() + ' de ' + MES[d.getMonth()]; }
+function fechaCorta(f) { var d = parse(f); return DOW[d.getDay()].toLowerCase() + ' ' + d.getDate(); }
+
+/* ---------- pantallas ---------- */
+var R = { prefiere: '', franja: '', entrena: '', busca: '', fecha: '', hora: '' };
+var TEL = '';
+var historia = [];
+var actual = null;
+var TOTAL = 5;
+function $(id) { return document.getElementById(id); }
+
+function ir(id, volviendo) {
+  var nueva = $(id);
+  if (actual && actual !== nueva) {
+    actual.classList.remove('on');
+    actual.classList.toggle('left', !volviendo);
+    if (!volviendo) historia.push(actual.id);
+  }
+  nueva.classList.remove('left');
+  nueva.classList.add('on');
+  nueva.scrollTop = 0;
+  actual = nueva;
+  var n = +nueva.dataset.paso;
+  $('stepno').textContent = n <= TOTAL ? 'Paso ' + n + ' de ' + TOTAL : '';
+  $('bar').style.width = Math.min(100, (n - 1) / TOTAL * 100 + (n > TOTAL ? 0 : 6)) + '%';
+  $('back').classList.toggle('on', historia.length > 0 && id !== 's-fin');
+  if (!volviendo && historia.length) try { history.pushState({ s: id }, ''); } catch (e) {}
+}
+function atras() {
+  if (!historia.length || actual.id === 's-fin') return;
+  ir(historia.pop(), true);
+}
+$('back').onclick = function () { try { history.back(); } catch (e) { atras(); } };
+window.addEventListener('popstate', atras);
+
+/* 1 · teléfono */
+$('s-tel').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var t = $('tel').value.replace(/\D/g, '');
+  if (t.length > 9 && t.indexOf('34') === 0) t = t.slice(2);
+  if (!/^[6789]\d{8}$/.test(t)) {
+    $('telMsg').innerHTML = '<div class="msg">Revisa el número: tiene que tener 9 cifras, por ejemplo 612 345 678.</div>';
+    $('tel').focus();
+    return;
+  }
+  $('telMsg').innerHTML = '';
+  TEL = t;
+  $('tel').blur();
+  guardar('telefono', '');
+  ir('s-prefiere');
+});
+
+/* Opciones de un toque: se marca, se guarda y se pasa a la siguiente */
+function opciones(attr, alElegir) {
+  document.querySelectorAll('[data-' + attr + ']').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-' + attr + ']').forEach(function (x) { x.classList.toggle('sel', x === b); });
+      R[attr] = b.getAttribute('data-' + attr);
+      guardar(attr, R[attr]);
+      setTimeout(function () { alElegir(R[attr]); }, 180);
+    });
+  });
+}
+opciones('prefiere', function (v) {
+  if (v === 'reservar') { ir('s-reserva'); if (!cargado) cargarHuecos(); }
+  else ir('s-franja');
+});
+opciones('franja', function () { $('okReserva').innerHTML = ''; ir('s-entrena'); });
+opciones('entrena', function () { ir('s-busca'); });
+opciones('busca', function () { final(); });
+document.querySelectorAll('[data-saltar]').forEach(function (b) { b.onclick = final; });
+
+/* 3a · calendario */
+var porDia = {}, diaSel = null, horaSel = null, cargado = false;
+function cargarHuecos() {
+  $('calMsg').innerHTML = '';
+  $('days').innerHTML = '<div class="skeleton"></div>';
+  api({ action: 'huecos', tipo: 'prueba' }).then(function (r) {
+    if (!r || !r.ok) throw new Error('error');
+    porDia = {};
+    (r.huecos || []).forEach(function (h) { (porDia[h.fecha] = porDia[h.fecha] || []).push(h); });
+    var dias = Object.keys(porDia).sort().slice(0, CFG.DIAS);
+    var quedan = {}; dias.forEach(function (d) { quedan[d] = porDia[d]; }); porDia = quedan;
+    cargado = true;
+    pintarDias();
+  }).catch(function () {
+    $('days').innerHTML = '';
+    $('calMsg').innerHTML = '<div class="msg">No hemos podido cargar las horas libres. <a href="#" id="retry">Reintentar</a> o ' +
+      '<a target="_blank" rel="noopener" href="' + waUrl('¡Hola! Quiero reservar una clase de prueba en CODEK.') + '">escríbenos por WhatsApp</a>.</div>';
+    $('retry').onclick = function (e) { e.preventDefault(); cargarHuecos(); };
+  });
+}
+function pintarDias() {
+  var dias = Object.keys(porDia).sort();
+  if (!dias.length) {
+    $('days').innerHTML = '';
+    $('calMsg').innerHTML = '<div class="msg">Ahora mismo no quedan horas libres. <a target="_blank" rel="noopener" href="' +
+      waUrl('¡Hola! Quiero una clase de prueba en CODEK pero no he encontrado hora.') + '">Escríbenos por WhatsApp</a> y te buscamos un hueco.</div>';
+    return;
+  }
+  $('days').innerHTML = '';
+  dias.forEach(function (f) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip';
+    b.innerHTML = '<small>' + etiquetaDia(f) + '</small><strong>' + parse(f).getDate() + '</strong><em>' + MES[parse(f).getMonth()].slice(0, 3) + '</em>';
+    b.onclick = function () { elegirDia(f); };
+    $('days').appendChild(b);
+  });
+  elegirDia(diaSel && porDia[diaSel] ? diaSel : dias[0]);
+}
+function elegirDia(f) {
+  diaSel = f; horaSel = null;
+  var dias = Object.keys(porDia).sort();
+  [].forEach.call($('days').children, function (c, i) { c.setAttribute('aria-pressed', dias[i] === f); });
+  $('hours').innerHTML = '';
+  porDia[f].forEach(function (h) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'hour'; b.textContent = h.hora;
+    b.setAttribute('aria-pressed', 'false');
+    b.onclick = function () {
+      horaSel = h.hora;
+      [].forEach.call($('hours').children, function (c) { c.setAttribute('aria-pressed', c === b); });
+      botonReserva();
+    };
+    $('hours').appendChild(b);
+  });
+  botonReserva();
+}
+function botonReserva() {
+  var b = $('reservar');
+  b.disabled = !horaSel;
+  b.textContent = horaSel ? 'Reservar el ' + fechaCorta(diaSel) + ' a las ' + horaSel : 'Elige una hora';
+}
+$('reservar').onclick = function () {
+  if (!diaSel || !horaSel) return;
+  var b = $('reservar');
+  b.disabled = true; b.textContent = 'Reservando…';
+  $('calMsg').innerHTML = '';
+  // Después de lo ya mandado, para que el lead exista antes de reservar.
+  cola.then(function () {
+    return api({ action: 'reservar', tipo: 'prueba', fecha: diaSel, hora: horaSel, tel: TEL, nombre: '', mail: '', origen: CFG.ORIGEN });
+  }).then(function (r) {
+    if (r && r.ok) {
+      R.fecha = r.fecha || diaSel; R.hora = r.hora || horaSel;
+      $('okReserva').innerHTML = '<div class="okbadge">✓ Reservado: ' + fechaCorta(R.fecha) + ' a las ' + R.hora + '</div>';
+      ir('s-entrena');
+      // Ya ha reservado: no se vuelve al calendario (se podría reservar dos veces).
+      historia = []; $('back').classList.remove('on');
+      return;
+    }
+    if (r && r.error === 'sin plazas') {
+      $('calMsg').innerHTML = '<div class="msg">Vaya, alguien acaba de coger esa hora. Elige otra.</div>';
+      horaSel = null; cargarHuecos(); return;
+    }
+    throw new Error(r && r.error);
+  }).catch(function () {
+    $('calMsg').innerHTML = '<div class="msg">No se ha podido reservar. Inténtalo otra vez en un momento.</div>';
+  }).then(function () { if (!R.fecha) botonReserva(); });
+};
+
+/* FINAL */
+function waUrl(texto) { return 'https://wa.me/' + CFG.WHATSAPP + '?text=' + encodeURIComponent(texto); }
+var TXT_ENTRENA = { si: 'Ya entreno', antes: 'Entrené hace tiempo', nunca: 'Nunca he entrenado' };
+var TXT_BUSCA = { grupo: 'me interesan las clases en grupo', personal: 'me interesa el entrenamiento personal', rack: 'me interesa el entrenamiento libre', nose: 'aún no sé qué me encaja más' };
+var TXT_FRANJA = { manana: 'por la mañana', tarde: 'por la tarde' };
+
+function perfil() {
+  var a = TXT_ENTRENA[R.entrena], b = TXT_BUSCA[R.busca];
+  if (a && b) return a + ' y ' + b + '.';
+  if (a) return a + '.';
+  if (b) return b.charAt(0).toUpperCase() + b.slice(1) + '.';
+  return '';
+}
+function final() {
+  var texto, card;
+  if (R.fecha) {
+    $('finTitulo').textContent = '¡Te esperamos!';
+    card = '<div class="when">' + fechaLarga(R.fecha) + ' · ' + R.hora + '</div>' +
+      '<p>Clase de prueba gratis en CODEK. Trae ropa cómoda, agua y ganas.</p>' +
+      '<p>' + CFG.COMO_LLEGAR + '</p>';
+    texto = '¡Hola! Acabo de reservar mi clase de prueba en CODEK para el ' + fechaLarga(R.fecha) + ' a las ' + R.hora + '. ' + perfil() + ' ¡Nos vemos!';
+    $('waHint').textContent = 'Último paso: avísanos por WhatsApp y te recordamos la clase.';
+    var ini = R.fecha.replace(/-/g, '') + 'T' + R.hora.replace(':', '') + '00';
+    var fin = R.fecha.replace(/-/g, '') + 'T' + ('0' + (parseInt(R.hora, 10) + 1)).slice(-2) + R.hora.slice(3) + '00';
+    $('calBtn').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Clase de prueba · CODEK Training') +
+      '&dates=' + ini + '/' + fin + '&ctz=Europe/Madrid&details=' + encodeURIComponent('Tu clase de prueba gratis. Trae ropa cómoda y agua. ' + CFG.COMO_LLEGAR + ' Dudas: wa.me/' + CFG.WHATSAPP) +
+      '&location=' + encodeURIComponent(CFG.DIRECCION);
+    $('calBtn').hidden = false;
+    $('mapsBtn').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CFG.DIRECCION);
+    $('mapsBtn').hidden = false;
+  } else if (R.prefiere === 'llamar') {
+    $('finTitulo').textContent = '¡Hablamos pronto!';
+    card = '<div class="when">Te llamamos ' + (TXT_FRANJA[R.franja] || 'hoy o mañana') + '</div>' +
+      '<p>Te llamaremos al ' + TEL.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') + ' para contarte cómo entrenamos y buscarte un hueco para tu clase de prueba.</p>';
+    texto = '¡Hola! Acabo de pedir información en CODEK y prefiero que me llaméis' + (TXT_FRANJA[R.franja] ? ' ' + TXT_FRANJA[R.franja] : '') + '. ' + perfil();
+    $('waHint').textContent = '¿Prefieres escribirnos? Avísanos por WhatsApp y te contestamos por ahí.';
+  } else {
+    // Ha saltado preguntas sin reservar ni pedir llamada (raro, pero puede pasar volviendo atrás).
+    card = '<div class="when">Te llamamos hoy o mañana</div><p>Te contamos cómo entrenamos y te buscamos hora para tu clase de prueba.</p>';
+    texto = '¡Hola! Acabo de pedir información sobre la clase de prueba en CODEK. ' + perfil();
+  }
+  $('finCard').innerHTML = card;
+  $('waBtn').href = waUrl(texto.trim());
+  $('waBtn').onclick = function () { if (TEL) guardar('whatsapp', ''); };
+  historia = [];
+  ir('s-fin');
+}
+
+ir('s-tel');
+</script>
+</body>
+</html>
